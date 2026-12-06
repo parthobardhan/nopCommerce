@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Nop.Core;
 using Nop.Core.Domain.Catalog;
 using Nop.Services.Catalog;
 using Nop.Services.Localization;
@@ -82,6 +83,21 @@ public partial class ProductAttributeController : BaseAdminController
         }
     }
 
+    /// <summary>
+    /// Sanitize product attribute description (remove disallowed HTML tags)
+    /// </summary>
+    /// <param name="model">Product attribute model</param>
+    protected virtual void SanitizeProductAttributeDescription(ProductAttributeModel model)
+    {
+        model.Description = CommonHelper.EnsureOnlyAllowedHtml(model.Description);
+
+        if (model.Locales == null)
+            return;
+
+        foreach (var localized in model.Locales)
+            localized.Description = CommonHelper.EnsureOnlyAllowedHtml(localized.Description);
+    }
+
     #endregion
 
     #region Methods
@@ -127,6 +143,8 @@ public partial class ProductAttributeController : BaseAdminController
     {
         if (ModelState.IsValid)
         {
+            SanitizeProductAttributeDescription(model);
+
             var productAttribute = model.ToEntity<ProductAttribute>();
             await _productAttributeService.InsertProductAttributeAsync(productAttribute);
             await UpdateLocalesAsync(productAttribute, model);
@@ -175,6 +193,8 @@ public partial class ProductAttributeController : BaseAdminController
 
         if (ModelState.IsValid)
         {
+            SanitizeProductAttributeDescription(model);
+
             productAttribute = model.ToEntity(productAttribute);
             await _productAttributeService.UpdateProductAttributeAsync(productAttribute);
 
