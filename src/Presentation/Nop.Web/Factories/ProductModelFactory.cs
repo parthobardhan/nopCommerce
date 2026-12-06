@@ -933,7 +933,7 @@ public partial class ProductModelFactory : IProductModelFactory
                 ProductId = product.Id,
                 ProductAttributeId = attribute.ProductAttributeId,
                 Name = await _localizationService.GetLocalizedAsync(productAttribute, x => x.Name),
-                Description = await _localizationService.GetLocalizedAsync(productAttribute, x => x.Description),
+                Description = CommonHelper.EnsureOnlyAllowedHtml(await _localizationService.GetLocalizedAsync(productAttribute, x => x.Description)),
                 TextPrompt = await _localizationService.GetLocalizedAsync(attribute, x => x.TextPrompt),
                 IsRequired = attribute.IsRequired,
                 AttributeControlType = attribute.AttributeControlType,
