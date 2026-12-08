@@ -322,6 +322,27 @@ public partial class CommonHelper
         return date;
     }
 
+    /// <summary>
+    /// Formats a hyperlink for Html.Raw output. Only absolute http/https URLs become links;
+    /// other values (javascript:, HTML, attribute breakouts) are encoded as text.
+    /// </summary>
+    /// <param name="url">User-supplied URL</param>
+    /// <returns>Safe HTML fragment</returns>
+    public static string FormatHyperlink(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return string.Empty;
+
+        url = url.Trim();
+        var encoded = WebUtility.HtmlEncode(url);
+
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            return encoded;
+
+        return $"<a href=\"{encoded}\" target=\"_blank\" rel=\"noopener noreferrer\">{encoded}</a>";
+    }
+
     #endregion
 
     #region Properties

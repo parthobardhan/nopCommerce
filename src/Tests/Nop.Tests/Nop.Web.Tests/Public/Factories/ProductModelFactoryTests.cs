@@ -152,6 +152,68 @@ public class ProductModelFactoryTests : WebTest
         group.Should().NotBe(null);
     }
 
+    [Test]
+    public async Task HyperlinkSpecificationShouldNotRenderScript()
+    {
+        var specService = GetService<ISpecificationAttributeService>();
+        var product = await _productService.GetProductByIdAsync(1);
+        var attribute = (await specService.GetSpecificationAttributesWithOptionsAsync()).First();
+        var option = (await specService.GetSpecificationAttributeOptionsBySpecificationAttributeAsync(attribute.Id)).First();
+
+        var xss = new ProductSpecificationAttribute
+        {
+            ProductId = product.Id,
+            AttributeType = SpecificationAttributeType.Hyperlink,
+            SpecificationAttributeOptionId = option.Id,
+            CustomValue = "<img src=x onerror=alert(1)>",
+            ShowOnProductPage = true
+        };
+        var js = new ProductSpecificationAttribute
+        {
+            ProductId = product.Id,
+            AttributeType = SpecificationAttributeType.Hyperlink,
+            SpecificationAttributeOptionId = option.Id,
+            CustomValue = "javascript:alert(1)",
+            ShowOnProductPage = true
+        };
+        var safe = new ProductSpecificationAttribute
+        {
+            ProductId = product.Id,
+            AttributeType = SpecificationAttributeType.Hyperlink,
+            SpecificationAttributeOptionId = option.Id,
+            CustomValue = "https://example.com",
+            ShowOnProductPage = true
+        };
+
+        await specService.InsertProductSpecificationAttributeAsync(xss);
+        await specService.InsertProductSpecificationAttributeAsync(js);
+        await specService.InsertProductSpecificationAttributeAsync(safe);
+
+        try
+        {
+            var model = await _productModelFactory.PrepareProductSpecificationModelAsync(product);
+            var values = model.Groups
+                .SelectMany(g => g.Attributes)
+                .SelectMany(a => a.Values)
+                .Where(v => v.AttributeTypeId == (int)SpecificationAttributeType.Hyperlink)
+                .Select(v => v.ValueRaw)
+                .ToList();
+
+            values.Should().Contain(v => v.Contains("https://example.com") && v.StartsWith("<a "));
+            values.Should().NotContain(v => v.Contains("<img"));
+            values.Should().NotContain(v => v.Contains("<a href='javascript:"));
+            values.Should().NotContain(v => v.Contains("href=\"javascript:"));
+            values.Should().Contain(v => v == "javascript:alert(1)");
+            values.Should().Contain(v => v.Contains("&lt;img"));
+        }
+        finally
+        {
+            await specService.DeleteProductSpecificationAttributeAsync(xss);
+            await specService.DeleteProductSpecificationAttributeAsync(js);
+            await specService.DeleteProductSpecificationAttributeAsync(safe);
+        }
+    }
+
     #region Nested class
 
     public class ProductModelFactoryForTest : ProductModelFactory

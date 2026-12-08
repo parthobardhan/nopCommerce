@@ -1691,7 +1691,7 @@ public partial class ProductModelFactory : IProductModelFactory
                             .GetLocalizedAsync(attribute, x => x.CustomValue, currentLanguage?.Id);
                         break;
                     case SpecificationAttributeType.Hyperlink:
-                        productSpecificationAttributeModel.ValueRaw = attribute.CustomValue;
+                        productSpecificationAttributeModel.ValueRaw = CommonHelper.FormatHyperlink(attribute.CustomValue);
                         break;
                 }
 

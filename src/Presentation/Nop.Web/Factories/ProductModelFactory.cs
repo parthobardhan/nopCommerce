@@ -584,7 +584,7 @@ public partial class ProductModelFactory : IProductModelFactory
                     SpecificationAttributeType.Option => WebUtility.HtmlEncode(await _localizationService.GetLocalizedAsync(option, x => x.Name)),
                     SpecificationAttributeType.CustomText => WebUtility.HtmlEncode(await _localizationService.GetLocalizedAsync(psa, x => x.CustomValue)),
                     SpecificationAttributeType.CustomHtmlText => await _localizationService.GetLocalizedAsync(psa, x => x.CustomValue),
-                    SpecificationAttributeType.Hyperlink => $"<a href='{psa.CustomValue}' target='_blank'>{psa.CustomValue}</a>",
+                    SpecificationAttributeType.Hyperlink => CommonHelper.FormatHyperlink(psa.CustomValue),
                     _ => null
                 }
             };
