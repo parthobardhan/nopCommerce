@@ -1,0 +1,41 @@
+---
+description: QA and test-authoring standards for nopCommerce. Applies whenever tests are written, changed, reviewed, or run.
+alwaysApply: true
+---
+
+# QA standards
+
+## Stack — do not substitute
+
+- Test framework: **NUnit 4** (`[TestFixture]`, `[Test]`, `[SetUp]`, `[TearDown]`). Never xUnit or MSTest.
+- Assertions: **AwesomeAssertions** (`using AwesomeAssertions;`, `x.Should().Be(...)`). Never FluentAssertions, never `Assert.That`.
+- Mocks: **Moq**, only for collaborators outside the unit under test.
+- UI and end-to-end: **Microsoft.Playwright.NUnit** in `src/Tests/Nop.E2E.Tests`. No Selenium, no Cypress, no TypeScript Playwright.
+
+## Where tests live
+
+- Service tests: `src/Tests/Nop.Tests/Nop.Services.Tests/<Area>/<Service>Tests.cs`, deriving from `ServiceTest`.
+- Web/admin tests: `src/Tests/Nop.Tests/Nop.Web.Tests/...`, deriving from `WebTest`.
+- Plugin tests: `src/Tests/Nop.Tests/Nop.Plugin.<Name>.Tests/`.
+- Browser tests: `src/Tests/Nop.E2E.Tests/`.
+- Namespace mirrors the folder path (`Nop.Tests.Nop.Services.Tests.Orders`), file-scoped.
+
+## Data
+
+- `BaseNopTest` runs against an in-memory **SQLite** database seeded with nopCommerce sample data. Never point a test at SQL Server, a shared database, or the Docker stack's database.
+- Resolve real services with `GetService<T>()`. Reuse seeded entities by SKU (for example `FR_451_RB`, `FIRST_PRP`) instead of inventing products.
+- The database is shared across the test run. Any setting, entity, or attribute a test changes **must** be restored in `[TearDown]`. Leaked state is the main source of order-dependent failures in this suite.
+
+## What makes a test acceptable
+
+- Every test asserts on observable behavior. No assertion-free tests, no asserting a mock returned what it was told to return.
+- Money is `decimal` with explicit `M` literals. Assert exact amounts, never ranges.
+- One behavior per test; name it `Can<Behavior>` or `Should<Outcome>When<Condition>`, matching the surrounding file.
+- A regression test must fail on the code before the fix. If you cannot show it failing first, say so rather than claiming it is a regression test.
+- When a generated test fails, do not edit the assertion to match the output. Report whether the code or the expectation is wrong and let a human decide.
+
+## Running
+
+- `dotnet` lives at `~/.dotnet/dotnet` and may not be on `PATH`.
+- Targeted run: `~/.dotnet/dotnet test src/Tests/Nop.Tests --filter "FullyQualifiedName~<ClassName>"`.
+- Coverage: add `--collect:"XPlat Code Coverage"`.
