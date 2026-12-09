@@ -99,8 +99,17 @@ public partial class PriceCalculationService : IPriceCalculationService
             var priceListItem = (await _priceListService.GetPriceListItemsByPriceListIdAsync(priceList.Id, pageSize: int.MaxValue))
                 .FirstOrDefault(x => x.ProductId == product.Id);
 
-            if (priceListItem != null)
-                applicablePriceLists.Add(priceList, priceListItem.ManualPrice);
+            if (priceListItem == null)
+                continue;
+
+            // A list with no manual price and an unknown calculation type cannot produce a price.
+            // Skip it so UseByPriority cannot hide a valid lower-priority list, and so GetFinalPrice
+            // does not throw ArgumentOutOfRangeException on every storefront page (issue 8419).
+            if (priceListItem.ManualPrice is null &&
+                !Enum.IsDefined((PriceCalculationTypeEnum)priceList.PriceCalculationTypeId))
+                continue;
+
+            applicablePriceLists.Add(priceList, priceListItem.ManualPrice);
         }
 
         //no applicable price lists

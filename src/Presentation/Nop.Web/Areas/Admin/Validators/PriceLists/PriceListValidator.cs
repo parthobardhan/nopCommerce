@@ -14,6 +14,10 @@ public partial class PriceListValidator : BaseNopValidator<PriceListModel>
             .NotEmpty()
             .WithMessageAwait(localizationService.GetResourceAsync("Admin.Catalog.PriceLists.Fields.Name.Required"));
 
+        RuleFor(x => x.PriceCalculationTypeId)
+            .Must(id => Enum.IsDefined(typeof(PriceCalculationTypeEnum), id))
+            .WithMessageAwait(localizationService.GetResourceAsync("Admin.Catalog.PriceLists.Fields.PriceCalculationTypeId.Invalid"));
+
         SetDatabaseValidationRules<PriceList>();
     }
 }

@@ -309,9 +309,14 @@ public partial class PriceListService : IPriceListService
     /// </returns>
     public virtual decimal ApplyAdjustmentPrice(Product product, PriceList priceList)
     {
+        var originalPrice = product.Price;
+
+        // Invalid types (e.g. Excel import of 9) must not take down every priced storefront page
+        if (!Enum.IsDefined((PriceCalculationTypeEnum)priceList.PriceCalculationTypeId))
+            return originalPrice;
+
         var adjustmentType = (PriceCalculationTypeEnum)priceList.PriceCalculationTypeId;
         var value = priceList.PriceCalculationValue;
-        var originalPrice = product.Price;
 
         return adjustmentType switch
         {
@@ -320,7 +325,7 @@ public partial class PriceListService : IPriceListService
             PriceCalculationTypeEnum.AmountDecrease => originalPrice - value,
             PriceCalculationTypeEnum.AmountIncrease => originalPrice + value,
             PriceCalculationTypeEnum.FixedPrice => value,
-            _ => throw new ArgumentOutOfRangeException(nameof(adjustmentType)),
+            _ => originalPrice,
         };
     }
 

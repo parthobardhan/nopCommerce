@@ -1646,6 +1646,12 @@ public partial class ImportManager : IImportManager
 
         var manager = new PropertyManager<PriceList>(defaultProperties, _catalogSettings);
 
+        if (_catalogSettings.ExportImportUseDropdownlistsForAssociatedEntities)
+        {
+            manager.SetSelectList("PriceCalculationType",
+                await PriceCalculationTypeEnum.PercentageDecrease.ToSelectListAsync(useLocalization: false));
+        }
+
         var priceListItemProperties = new[]
         {
             new PropertyByName<PriceListItem>("Sku"),
@@ -3767,7 +3773,8 @@ public partial class ImportManager : IImportManager
                             priceList.EndDateUtc = endDate;
                         break;
                     case nameof(PriceList.PriceCalculationType):
-                        priceList.PriceCalculationTypeId = property.IntValue;
+                        if (Enum.IsDefined(typeof(PriceCalculationTypeEnum), property.IntValue))
+                            priceList.PriceCalculationTypeId = property.IntValue;
                         break;
                     case nameof(PriceList.PriceCalculationValue):
                         priceList.PriceCalculationValue = property.DecimalValue;
