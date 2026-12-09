@@ -733,6 +733,7 @@ public class LocalizationMigration : MigrationBase
             ["Admin.Catalog.PriceLists.Fields.EndDateUtc.Hint"] = "The date and time when the price list expires. Leave empty to make it active indefinitely.",
             ["Admin.Catalog.PriceLists.Fields.PriceCalculationTypeId"] = "Price calculation type",
             ["Admin.Catalog.PriceLists.Fields.PriceCalculationTypeId.Hint"] = "Select the price calculation type for this price list.",
+            ["Admin.Catalog.PriceLists.Fields.PriceCalculationTypeId.Invalid"] = "Select a valid price calculation type.",
             ["Admin.Catalog.PriceLists.Fields.PriceCalculationValue"] = "Price calculation value",
             ["Admin.Catalog.PriceLists.Fields.PriceCalculationValue.Hint"] = "Specify the price calculation value. Its meaning depends on the selected price calculation type. For example, if you select 'Percentage Increase' as the price calculation type, enter the percentage discount to be applied to product prices (e.g. enter '10' to apply a 10% discount).",
             ["Admin.Catalog.PriceLists.Fields.Priority"] = "Priority",
