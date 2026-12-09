@@ -1,0 +1,44 @@
+@model PublicInfoModel
+@{
+    Layout = "";
+}
+
+<link href="~/Plugins/Widgets.PromoBanner/Content/css/styles.css" rel="stylesheet">
+
+<div class="promo-banner" style="background-color:@Model.BackgroundColor;color:@Model.TextColor">
+    <div class="promo-banner-inner">
+        <span class="promo-banner-message">@Model.Message</span>
+        @if (!string.IsNullOrWhiteSpace(Model.CtaText) && !string.IsNullOrWhiteSpace(Model.CtaUrl))
+        {
+            <a class="promo-banner-cta" href="@Model.CtaUrl" style="color:@Model.TextColor;border-color:@Model.TextColor">@Model.CtaText</a>
+        }
+    </div>
+    <button type="button"
+            class="promo-banner-dismiss"
+            aria-label="@T("Plugins.Widgets.PromoBanner.Dismiss")"
+            data-cookie-name="@Model.DismissCookieName"
+            data-cookie-value="@Model.DismissCookieValue">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+<script>
+    (function () {
+        var banner = document.currentScript && document.currentScript.previousElementSibling;
+        if (!banner || !banner.classList.contains('promo-banner'))
+            return;
+
+        var button = banner.querySelector('.promo-banner-dismiss');
+        if (!button)
+            return;
+
+        button.addEventListener('click', function () {
+            var name = button.getAttribute('data-cookie-name');
+            var value = button.getAttribute('data-cookie-value');
+            var cookie = name + '=' + value + '; path=/; SameSite=Lax';
+            if (window.location.protocol === 'https:')
+                cookie += '; Secure';
+            document.cookie = cookie;
+            banner.remove();
+        });
+    })();
+</script>

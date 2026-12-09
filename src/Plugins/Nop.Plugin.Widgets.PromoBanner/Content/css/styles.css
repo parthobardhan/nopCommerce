@@ -1,0 +1,79 @@
+.promo-banner {
+  position: relative;
+  width: 100%;
+  padding: 12px 16px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.promo-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-inline-end: 36px;
+}
+
+.promo-banner-dismiss {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.promo-banner-dismiss:hover,
+.promo-banner-dismiss:focus-visible {
+  opacity: 0.8;
+}
+
+.promo-banner-message {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.promo-banner-cta {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.promo-banner-cta:hover {
+  opacity: 0.85;
+  text-decoration: none;
+}
+
+@media (max-width: 576px) {
+  .promo-banner {
+    padding: 10px 12px;
+  }
+
+  .promo-banner-message {
+    font-size: 14px;
+  }
+
+  .promo-banner-cta {
+    font-size: 13px;
+    padding: 5px 12px;
+  }
+}

@@ -1,0 +1,85 @@
+@model ConfigurationModel
+
+@{
+    Layout = "_ConfigurePlugin";
+}
+
+@await Component.InvokeAsync(typeof(StoreScopeConfigurationViewComponent))
+
+<form asp-controller="PromoBanner" asp-action="Configure" method="post">
+    <section class="content">
+        <div class="container-fluid">
+            <div class="card card-default">
+                <div class="card-body">
+                    <div class="form-group row">
+                        <div class="col-md-3">
+                            <nop-override-store-checkbox asp-for="@Model.Enabled_OverrideForStore" asp-input="@Model.Enabled" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                            <nop-label asp-for="Enabled" />
+                        </div>
+                        <div class="col-md-9">
+                            <nop-editor asp-for="Enabled" />
+                            <span asp-validation-for="Enabled"></span>
+                        </div>
+                    </div>
+                    <nop-nested-setting asp-for="Enabled">
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="@Model.Message_OverrideForStore" asp-input="@Model.Message" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="Message" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="Message" asp-required="true" />
+                                <span asp-validation-for="Message"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="@Model.CtaText_OverrideForStore" asp-input="@Model.CtaText" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="CtaText" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="CtaText" />
+                                <span asp-validation-for="CtaText"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="@Model.CtaUrl_OverrideForStore" asp-input="@Model.CtaUrl" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="CtaUrl" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="CtaUrl" />
+                                <span asp-validation-for="CtaUrl"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="@Model.BackgroundColor_OverrideForStore" asp-input="@Model.BackgroundColor" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="BackgroundColor" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="BackgroundColor" />
+                                <span asp-validation-for="BackgroundColor"></span>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-3">
+                                <nop-override-store-checkbox asp-for="@Model.TextColor_OverrideForStore" asp-input="@Model.TextColor" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                <nop-label asp-for="TextColor" />
+                            </div>
+                            <div class="col-md-9">
+                                <nop-editor asp-for="TextColor" />
+                                <span asp-validation-for="TextColor"></span>
+                            </div>
+                        </div>
+                    </nop-nested-setting>
+                    <div class="form-group row">
+                        <div class="col-md-9 offset-md-3">
+                            <input type="submit" name="save" class="btn btn-primary" value="@T("Admin.Common.Save")" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</form>
