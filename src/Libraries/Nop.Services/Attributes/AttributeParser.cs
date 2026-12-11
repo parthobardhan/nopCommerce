@@ -1,4 +1,5 @@
-﻿using System.Xml;
+﻿using System.Net;
+using System.Xml;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Primitives;
 using Nop.Core.Domain.Attributes;
@@ -407,7 +408,7 @@ public partial class AttributeParser<TAttribute, TAttributeValue> : IAttributePa
                 continue;
 
             //if not found
-            var notFoundWarning = string.Format(await _localizationService.GetResourceAsync("ShoppingCart.SelectAttribute"), await _localizationService.GetLocalizedAsync(a2, a => a.Name));
+            var notFoundWarning = string.Format(await _localizationService.GetResourceAsync("ShoppingCart.SelectAttribute"), WebUtility.HtmlEncode(await _localizationService.GetLocalizedAsync(a2, a => a.Name) ?? string.Empty));
 
             warnings.Add(notFoundWarning);
         }

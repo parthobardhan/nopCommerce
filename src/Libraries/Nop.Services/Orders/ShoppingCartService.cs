@@ -138,6 +138,14 @@ public partial class ShoppingCartService : IShoppingCartService
     #region Utilities
 
     /// <summary>
+    /// HTML-encodes text that cart/checkout notifications render with innerHTML / Html.Raw.
+    /// </summary>
+    protected virtual string EncodeCartWarningText(string text)
+    {
+        return WebUtility.HtmlEncode(text ?? string.Empty);
+    }
+
+    /// <summary>
     /// Determine if the shopping cart item is the same as the one being compared
     /// </summary>
     /// <param name="shoppingCartItem">Shopping cart item</param>
@@ -879,8 +887,8 @@ public partial class ShoppingCartService : IShoppingCartService
 
                     var textPrompt = await _localizationService.GetLocalizedAsync(a2, x => x.TextPrompt);
                     var notFoundWarning = !string.IsNullOrEmpty(textPrompt) ?
-                        textPrompt :
-                        string.Format(await _localizationService.GetResourceAsync("ShoppingCart.SelectAttribute"), await _localizationService.GetLocalizedAsync(productAttribute, a => a.Name));
+                        EncodeCartWarningText(textPrompt) :
+                        string.Format(await _localizationService.GetResourceAsync("ShoppingCart.SelectAttribute"), EncodeCartWarningText(await _localizationService.GetLocalizedAsync(productAttribute, a => a.Name)));
 
                     warnings.Add(notFoundWarning);
                 }
@@ -925,7 +933,7 @@ public partial class ShoppingCartService : IShoppingCartService
                     enteredTextLength = string.IsNullOrEmpty(enteredText) ? 0 : enteredText.Length;
 
                     if (pam.ValidationMinLength.Value > enteredTextLength)
-                        warnings.Add(string.Format(await _localizationService.GetResourceAsync("ShoppingCart.TextboxMinimumLength"), await _localizationService.GetLocalizedAsync(productAttribute, a => a.Name), pam.ValidationMinLength.Value));
+                        warnings.Add(string.Format(await _localizationService.GetResourceAsync("ShoppingCart.TextboxMinimumLength"), EncodeCartWarningText(await _localizationService.GetLocalizedAsync(productAttribute, a => a.Name)), pam.ValidationMinLength.Value));
                 }
             }
 
@@ -940,7 +948,7 @@ public partial class ShoppingCartService : IShoppingCartService
             enteredTextLength = string.IsNullOrEmpty(enteredText) ? 0 : enteredText.Length;
 
             if (pam.ValidationMaxLength.Value < enteredTextLength)
-                warnings.Add(string.Format(await _localizationService.GetResourceAsync("ShoppingCart.TextboxMaximumLength"), await _localizationService.GetLocalizedAsync(productAttribute, a => a.Name), pam.ValidationMaxLength.Value));
+                warnings.Add(string.Format(await _localizationService.GetResourceAsync("ShoppingCart.TextboxMaximumLength"), EncodeCartWarningText(await _localizationService.GetLocalizedAsync(productAttribute, a => a.Name)), pam.ValidationMaxLength.Value));
         }
 
         if (warnings.Any() || ignoreBundledProducts)
@@ -976,8 +984,8 @@ public partial class ShoppingCartService : IShoppingCartService
 
                 foreach (var associatedProductWarning in associatedProductWarnings)
                 {
-                    var attributeName = await _localizationService.GetLocalizedAsync(productAttribute, a => a.Name);
-                    var attributeValueName = await _localizationService.GetLocalizedAsync(attributeValue, a => a.Name);
+                    var attributeName = EncodeCartWarningText(await _localizationService.GetLocalizedAsync(productAttribute, a => a.Name));
+                    var attributeValueName = EncodeCartWarningText(await _localizationService.GetLocalizedAsync(attributeValue, a => a.Name));
                     warnings.Add(string.Format(
                         await _localizationService.GetResourceAsync("ShoppingCart.AssociatedAttributeWarning"),
                         attributeName, attributeValueName, associatedProductWarning));
@@ -1254,10 +1262,11 @@ public partial class ShoppingCartService : IShoppingCartService
                 continue;
 
             //if not found
-            warnings.Add(!string.IsNullOrEmpty(await _localizationService.GetLocalizedAsync(a2, a => a.TextPrompt))
-                ? await _localizationService.GetLocalizedAsync(a2, a => a.TextPrompt)
+            var checkoutTextPrompt = await _localizationService.GetLocalizedAsync(a2, a => a.TextPrompt);
+            warnings.Add(!string.IsNullOrEmpty(checkoutTextPrompt)
+                ? EncodeCartWarningText(checkoutTextPrompt)
                 : string.Format(await _localizationService.GetResourceAsync("ShoppingCart.SelectAttribute"),
-                    await _localizationService.GetLocalizedAsync(a2, a => a.Name)));
+                    EncodeCartWarningText(await _localizationService.GetLocalizedAsync(a2, a => a.Name))));
         }
 
         //now validation rules
@@ -1277,7 +1286,7 @@ public partial class ShoppingCartService : IShoppingCartService
                     enteredTextLength = string.IsNullOrEmpty(enteredText) ? 0 : enteredText.Length;
 
                     if (ca.ValidationMinLength.Value > enteredTextLength)
-                        warnings.Add(string.Format(await _localizationService.GetResourceAsync("ShoppingCart.TextboxMinimumLength"), await _localizationService.GetLocalizedAsync(ca, a => a.Name), ca.ValidationMinLength.Value));
+                        warnings.Add(string.Format(await _localizationService.GetResourceAsync("ShoppingCart.TextboxMinimumLength"), EncodeCartWarningText(await _localizationService.GetLocalizedAsync(ca, a => a.Name)), ca.ValidationMinLength.Value));
                 }
             }
 
@@ -1292,7 +1301,7 @@ public partial class ShoppingCartService : IShoppingCartService
             enteredTextLength = string.IsNullOrEmpty(enteredText) ? 0 : enteredText.Length;
 
             if (ca.ValidationMaxLength.Value < enteredTextLength)
-                warnings.Add(string.Format(await _localizationService.GetResourceAsync("ShoppingCart.TextboxMaximumLength"), await _localizationService.GetLocalizedAsync(ca, a => a.Name), ca.ValidationMaxLength.Value));
+                warnings.Add(string.Format(await _localizationService.GetResourceAsync("ShoppingCart.TextboxMaximumLength"), EncodeCartWarningText(await _localizationService.GetLocalizedAsync(ca, a => a.Name)), ca.ValidationMaxLength.Value));
         }
 
         return warnings;
