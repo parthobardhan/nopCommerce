@@ -42,6 +42,7 @@ using Nop.Services.Stores;
 using Nop.Web.Areas.Admin.Factories;
 using Nop.Web.Areas.Admin.Infrastructure.Mapper.Extensions;
 using Nop.Web.Areas.Admin.Models.Catalog;
+using Nop.Web.Areas.Admin.Validators.Catalog;
 using Nop.Web.Framework.Controllers;
 using Nop.Web.Framework.Factories;
 using Nop.Web.Framework.Models.Translation;
@@ -2272,16 +2273,20 @@ public partial class ProductController : BaseAdminController
         var product = await _productService.GetProductByIdAsync(productId)
             ?? throw new ArgumentException("No product found with the specified id");
 
-        if (string.IsNullOrEmpty(model.VideoUrl))
+        var videoUrl = model.VideoUrl?.TrimStart('~');
+        if (string.IsNullOrEmpty(videoUrl))
         {
             ModelState.AddModelError(string.Empty,
                 await _localizationService.GetResourceAsync("Admin.Catalog.Products.Multimedia.Videos.Alert.VideoAdd.EmptyUrl"));
         }
+        else if (!ProductVideoValidator.IsAllowedVideoUrl(videoUrl))
+        {
+            ModelState.AddModelError(nameof(model.VideoUrl),
+                await _localizationService.GetResourceAsync("Admin.Catalog.Products.Multimedia.Videos.Alert.VideoUrl.Invalid"));
+        }
 
         if (!ModelState.IsValid)
             return ErrorJson(ModelState.SerializeErrors());
-
-        var videoUrl = model.VideoUrl.TrimStart('~');
 
         try
         {
@@ -2369,7 +2374,11 @@ public partial class ProductController : BaseAdminController
         var video = await _videoService.GetVideoByIdAsync(productVideo.VideoId)
             ?? throw new ArgumentException("No video found with the specified id");
 
-        var videoUrl = model.VideoUrl.TrimStart('~');
+        var videoUrl = model.VideoUrl?.TrimStart('~');
+        if (!ProductVideoValidator.IsAllowedVideoUrl(videoUrl))
+        {
+            return ErrorJson(await _localizationService.GetResourceAsync("Admin.Catalog.Products.Multimedia.Videos.Alert.VideoUrl.Invalid"));
+        }
 
         try
         {

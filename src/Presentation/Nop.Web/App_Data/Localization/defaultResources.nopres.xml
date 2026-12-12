@@ -4086,6 +4086,9 @@
   <LocaleResource Name="Admin.Catalog.Products.Multimedia.Videos.Alert.VideoAdd.EmptyUrl">
     <Value>Video URL is required.</Value>
   </LocaleResource>
+  <LocaleResource Name="Admin.Catalog.Products.Multimedia.Videos.Alert.VideoUrl.Invalid">
+    <Value>Embed video URL must be an http(s) address or a local path.</Value>
+  </LocaleResource>
   <LocaleResource Name="Admin.Catalog.Products.Multimedia.Videos.Alert.VideoUpdate">
     <Value>Failed to update product video.</Value>
   </LocaleResource>
