@@ -47,7 +47,16 @@
     })
     <script>
         function renderVideosColumnProductVideoUrl(data, type, row, meta) {
-            return '<iframe src="' + row.VideoUrl + '" width="300" /></iframe>';
+            var url = row.VideoUrl || '';
+            var isHttp = /^https?:\/\//i.test(url);
+            var isLocalPath = url.charAt(0) === '/' && url.charAt(1) !== '/';
+            if (!isHttp && !isLocalPath)
+                return '';
+
+            var iframe = document.createElement('iframe');
+            iframe.width = 300;
+            iframe.src = url;
+            return iframe.outerHTML;
         }
     </script>
     <div class="card card-default">
