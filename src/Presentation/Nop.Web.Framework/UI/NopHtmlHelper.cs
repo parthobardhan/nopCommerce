@@ -774,8 +774,15 @@ public partial class NopHtmlHelper : INopHtmlHelper
     /// <param name="jsonLd">The JSON-LD serialized model></param>
     public virtual void AddJsonLdParts(string jsonLd)
     {
-        if (_seoSettings.MicrodataEnabled)
-            AddHeadCustomParts("<script type=\"application/ld+json\">" + _htmlHelper.Raw(jsonLd) + "</script>");
+        if (!_seoSettings.MicrodataEnabled || string.IsNullOrEmpty(jsonLd))
+            return;
+
+        // JSON-LD is emitted inside a <script> tag. Angle brackets must be JSON-escaped
+        // so a field such as product Name cannot close the tag (</script><script>...).
+        var safeJsonLd = jsonLd.Replace("<", "\\u003c", StringComparison.Ordinal)
+            .Replace(">", "\\u003e", StringComparison.Ordinal);
+
+        AddHeadCustomParts("<script type=\"application/ld+json\">" + safeJsonLd + "</script>");
     }
 
     /// <summary>
