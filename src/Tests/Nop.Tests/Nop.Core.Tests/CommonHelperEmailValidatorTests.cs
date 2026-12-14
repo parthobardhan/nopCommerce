@@ -90,4 +90,13 @@ public class CommonHelperEmailValidatorTests
         result = CommonHelper.IsValidEmail(email);
         result.Should().BeTrue();
     }
+
+    [Test]
+    public void WhenQuotedLocalPartContainsHtmlThenTheValidatorShouldPass()
+    {
+        // RFC 5322 quoted local-parts may include < > / = ( ). Checkout stores these
+        // as billing emails, so admin grids must HTML-encode before interpolating them.
+        const string email = "\"<img/src=x/onerror=alert(1)>\"@example.com";
+        CommonHelper.IsValidEmail(email).Should().BeTrue();
+    }
 }
