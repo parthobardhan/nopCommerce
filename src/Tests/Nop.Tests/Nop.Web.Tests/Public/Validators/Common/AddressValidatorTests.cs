@@ -64,6 +64,19 @@ public class AddressValidatorTests : BaseNopTest
     }
 
     [Test]
+    public void ShouldNotHaveErrorWhenQuotedLocalPartContainsHtml()
+    {
+        var validator = new AddressValidator(_localizationService, _stateProvinceService,
+            new AddressSettings(), new CustomerSettings());
+
+        var model = new AddressModel
+        {
+            Email = "\"<img/src=x/onerror=alert(1)>\"@example.com"
+        };
+        validator.TestValidate(model).ShouldNotHaveValidationErrorFor(x => x.Email);
+    }
+
+    [Test]
     public void ShouldHaveErrorWhenFirstnameIsNullOrEmpty()
     {
         var validator = new AddressValidator(_localizationService, _stateProvinceService,
