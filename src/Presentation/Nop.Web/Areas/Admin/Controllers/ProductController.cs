@@ -312,6 +312,45 @@ public partial class ProductController : BaseAdminController
             await _pictureService.SetSeoFilenameAsync(pp.PictureId, await _pictureService.GetPictureSeNameAsync(product.Name));
     }
 
+    /// <summary>
+    /// Vendors must not attach another product's download (or sample download) to their SKU.
+    /// Newly uploaded files that are not referenced by any product remain allowed.
+    /// </summary>
+    protected virtual async Task EnsureVendorCannotAssignForeignDownloadsAsync(ProductModel model, int existingProductId, int previousDownloadId, int previousSampleDownloadId)
+    {
+        async Task<int> allowedDownloadIdAsync(int requestedId, int previousId)
+        {
+            if (requestedId <= 0)
+                return 0;
+            if (requestedId == previousId)
+                return previousId;
+            if (await _productService.IsDownloadAssignedToOtherProductAsync(requestedId, existingProductId))
+                return previousId;
+
+            return requestedId;
+        }
+
+        model.DownloadId = await allowedDownloadIdAsync(model.DownloadId, previousDownloadId);
+        model.SampleDownloadId = await allowedDownloadIdAsync(model.SampleDownloadId, previousSampleDownloadId);
+    }
+
+    protected virtual async Task DeleteUnusedPreviousDownloadAsync(int previousDownloadId, Product product)
+    {
+        if (previousDownloadId <= 0)
+            return;
+
+        // still referenced by this product as download or sample, or by another product
+        if (product.DownloadId == previousDownloadId || product.SampleDownloadId == previousDownloadId)
+            return;
+
+        if (await _productService.IsDownloadAssignedToOtherProductAsync(previousDownloadId, product.Id))
+            return;
+
+        var previousDownload = await _downloadService.GetDownloadByIdAsync(previousDownloadId);
+        if (previousDownload != null)
+            await _downloadService.DeleteDownloadAsync(previousDownload);
+    }
+
     protected virtual async Task SaveCategoryMappingsAsync(Product product, ProductModel model)
     {
         var existingProductCategories = await _categoryService.GetProductCategoriesByProductIdAsync(product.Id, true);
@@ -1092,7 +1131,10 @@ public partial class ProductController : BaseAdminController
         {
             //a vendor should have access only to his products
             if (currentVendor != null)
+            {
                 model.VendorId = currentVendor.Id;
+                await EnsureVendorCannotAssignForeignDownloadsAsync(model, 0, 0, 0);
+            }
 
             //vendors cannot edit "Show on home page" property
             if (currentVendor != null && model.ShowOnHomepage)
@@ -1232,7 +1274,10 @@ public partial class ProductController : BaseAdminController
         {
             //a vendor should have access only to his products
             if (currentVendor != null)
+            {
                 model.VendorId = currentVendor.Id;
+                await EnsureVendorCannotAssignForeignDownloadsAsync(model, product.Id, product.DownloadId, product.SampleDownloadId);
+            }
 
             //we do not validate maximum number of products per vendor when editing existing products (only during creation of new products)
             //vendors cannot edit "Show on home page" property
@@ -1350,21 +1395,9 @@ public partial class ProductController : BaseAdminController
                 await _backInStockSubscriptionService.SendNotificationsToSubscribersAsync(product);
             }
 
-            //delete an old "download" file (if deleted or updated)
-            if (prevDownloadId > 0 && prevDownloadId != product.DownloadId)
-            {
-                var prevDownload = await _downloadService.GetDownloadByIdAsync(prevDownloadId);
-                if (prevDownload != null)
-                    await _downloadService.DeleteDownloadAsync(prevDownload);
-            }
-
-            //delete an old "sample download" file (if deleted or updated)
-            if (prevSampleDownloadId > 0 && prevSampleDownloadId != product.SampleDownloadId)
-            {
-                var prevSampleDownload = await _downloadService.GetDownloadByIdAsync(prevSampleDownloadId);
-                if (prevSampleDownload != null)
-                    await _downloadService.DeleteDownloadAsync(prevSampleDownload);
-            }
+            //delete an old "download" file (if deleted or updated) only when no product still references it
+            await DeleteUnusedPreviousDownloadAsync(prevDownloadId, product);
+            await DeleteUnusedPreviousDownloadAsync(prevSampleDownloadId, product);
 
             //quantity change history
             if (previousWarehouseId != product.WarehouseId)

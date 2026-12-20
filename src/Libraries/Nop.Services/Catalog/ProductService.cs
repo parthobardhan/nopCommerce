@@ -1642,6 +1642,26 @@ public partial class ProductService : IProductService
     }
 
     /// <summary>
+    /// Indicates whether a download is referenced by a product other than the specified one
+    /// (as either DownloadId or SampleDownloadId)
+    /// </summary>
+    /// <param name="downloadId">Download identifier</param>
+    /// <param name="productId">Product identifier to exclude; pass 0 to check all products</param>
+    /// <returns>
+    /// A task that represents the asynchronous operation
+    /// The task result contains true when another product already uses this download
+    /// </returns>
+    public virtual async Task<bool> IsDownloadAssignedToOtherProductAsync(int downloadId, int productId)
+    {
+        if (downloadId <= 0)
+            return false;
+
+        return await _productRepository.Table.AnyAsync(p =>
+            p.Id != productId &&
+            (p.DownloadId == downloadId || p.SampleDownloadId == downloadId));
+    }
+
+    /// <summary>
     /// Gets the value whether the sequence contains gift card products
     /// </summary>
     /// <param name="productIds">Product identifiers</param>

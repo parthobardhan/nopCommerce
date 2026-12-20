@@ -390,6 +390,18 @@ public partial interface IProductService
     Task<bool> HasAnyDownloadableProductAsync(int[] productIds);
 
     /// <summary>
+    /// Indicates whether a download is referenced by a product other than the specified one
+    /// (as either <c>DownloadId</c> or <c>SampleDownloadId</c>)
+    /// </summary>
+    /// <param name="downloadId">Download identifier</param>
+    /// <param name="productId">Product identifier to exclude; pass 0 to check all products</param>
+    /// <returns>
+    /// A task that represents the asynchronous operation
+    /// The task result contains true when another product already uses this download
+    /// </returns>
+    Task<bool> IsDownloadAssignedToOtherProductAsync(int downloadId, int productId);
+
+    /// <summary>
     /// Gets the value whether the sequence contains gift card products
     /// </summary>
     /// <param name="productIds">Product identifiers</param>
