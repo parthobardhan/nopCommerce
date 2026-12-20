@@ -194,6 +194,24 @@ public partial class ImportManager : IImportManager
 
     #region Utilities
 
+    /// <summary>
+    /// Vendors must not import another product's download (or sample download) onto their SKU.
+    /// Newly uploaded files that are not referenced by any product remain allowed.
+    /// </summary>
+    protected virtual async Task<int> GetAllowedVendorDownloadIdAsync(bool isVendor, int requestedId, int previousId, int productId)
+    {
+        if (!isVendor)
+            return requestedId;
+        if (requestedId <= 0)
+            return 0;
+        if (requestedId == previousId)
+            return previousId;
+        if (await _productService.IsDownloadAssignedToOtherProductAsync(requestedId, productId))
+            return previousId;
+
+        return requestedId;
+    }
+
     protected virtual ExportedAdditionalProductInfoType GetTypeOfExportedAdditionalProductInfo(IXLWorksheet defaultWorksheet, List<IXLWorksheet> localizedWorksheets, PropertyManager<ExportProductAttribute> productAttributeManager, PropertyManager<ExportSpecificationAttribute> specificationAttributeManager, PropertyManager<ExportTierPrice> tierPriceManager, int iRow)
     {
         productAttributeManager.ReadDefaultFromXlsx(defaultWorksheet, iRow, ExportImportDefaults.ProductAdditionalInfoCellOffset);
@@ -2302,6 +2320,8 @@ public partial class ImportManager : IImportManager
             //some of previous values
             var previousStockQuantity = product.StockQuantity;
             var previousWarehouseId = product.WarehouseId;
+            var previousDownloadId = product.DownloadId;
+            var previousSampleDownloadId = product.SampleDownloadId;
             var prevTotalStockQuantity = await _productService.GetTotalStockQuantityAsync(product);
 
             if (isNew)
@@ -2393,7 +2413,7 @@ public partial class ImportManager : IImportManager
                         product.IsDownload = property.BooleanValue;
                         break;
                     case "DownloadId":
-                        product.DownloadId = property.IntValue;
+                        product.DownloadId = await GetAllowedVendorDownloadIdAsync(currentVendor != null, property.IntValue, previousDownloadId, product.Id);
                         break;
                     case "UnlimitedDownloads":
                         product.UnlimitedDownloads = property.BooleanValue;
@@ -2408,7 +2428,7 @@ public partial class ImportManager : IImportManager
                         product.HasSampleDownload = property.BooleanValue;
                         break;
                     case "SampleDownloadId":
-                        product.SampleDownloadId = property.IntValue;
+                        product.SampleDownloadId = await GetAllowedVendorDownloadIdAsync(currentVendor != null, property.IntValue, previousSampleDownloadId, product.Id);
                         break;
                     case "HasUserAgreement":
                         product.HasUserAgreement = property.BooleanValue;

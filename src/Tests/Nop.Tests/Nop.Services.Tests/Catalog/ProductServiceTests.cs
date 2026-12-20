@@ -365,5 +365,72 @@ public class ProductServiceTests : ServiceTest
         _productService.GetRentalPeriods(product, new DateTime(2014, 3, 5), new DateTime(2016, 3, 7)).Should().Be(2);
     }
 
+    [Test]
+    public async Task ShouldDetectDownloadAssignedToOtherProduct()
+    {
+        const int stolenDownloadId = 424242;
+
+        (await _productService.IsDownloadAssignedToOtherProductAsync(0, 0)).Should().BeFalse();
+        (await _productService.IsDownloadAssignedToOtherProductAsync(stolenDownloadId, 0)).Should().BeFalse();
+
+        var owner = new Product
+        {
+            Name = "Download owner",
+            Published = true,
+            DownloadId = stolenDownloadId
+        };
+        await _productService.InsertProductAsync(owner);
+
+        try
+        {
+            (await _productService.IsDownloadAssignedToOtherProductAsync(stolenDownloadId, 0)).Should().BeTrue();
+            (await _productService.IsDownloadAssignedToOtherProductAsync(stolenDownloadId, owner.Id)).Should().BeFalse();
+
+            var thief = new Product
+            {
+                Name = "Download thief",
+                Published = true
+            };
+            await _productService.InsertProductAsync(thief);
+
+            try
+            {
+                (await _productService.IsDownloadAssignedToOtherProductAsync(stolenDownloadId, thief.Id)).Should().BeTrue();
+            }
+            finally
+            {
+                await _productService.DeleteProductAsync(thief);
+            }
+        }
+        finally
+        {
+            await _productService.DeleteProductAsync(owner);
+        }
+    }
+
+    [Test]
+    public async Task ShouldDetectSampleDownloadAssignedToOtherProduct()
+    {
+        const int stolenSampleDownloadId = 434343;
+
+        var owner = new Product
+        {
+            Name = "Sample download owner",
+            Published = true,
+            SampleDownloadId = stolenSampleDownloadId
+        };
+        await _productService.InsertProductAsync(owner);
+
+        try
+        {
+            (await _productService.IsDownloadAssignedToOtherProductAsync(stolenSampleDownloadId, 0)).Should().BeTrue();
+            (await _productService.IsDownloadAssignedToOtherProductAsync(stolenSampleDownloadId, owner.Id)).Should().BeFalse();
+        }
+        finally
+        {
+            await _productService.DeleteProductAsync(owner);
+        }
+    }
+
     #endregion
 }
