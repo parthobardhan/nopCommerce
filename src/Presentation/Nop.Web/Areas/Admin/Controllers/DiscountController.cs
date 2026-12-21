@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Net;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Nop.Core;
 using Nop.Core.Domain.Catalog;
@@ -407,7 +408,7 @@ public partial class DiscountController : BaseAdminController
         if (!discounts.Any())
             return Json(new { Result = string.Empty });
 
-        var message = string.Format(await _localizationService.GetResourceAsync("Admin.Promotions.Discounts.Fields.CouponCode.Reserved"), discounts.FirstOrDefault().Name);
+        var message = string.Format(await _localizationService.GetResourceAsync("Admin.Promotions.Discounts.Fields.CouponCode.Reserved"), WebUtility.HtmlEncode(discounts.FirstOrDefault().Name));
         return Json(new { Result = message });
     }
 
