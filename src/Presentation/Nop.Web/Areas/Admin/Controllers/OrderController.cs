@@ -1516,7 +1516,14 @@ public partial class OrderController : BaseAdminController
 
         //attach license
         if (model.LicenseDownloadId > 0)
+        {
+            var currentVendor = await _workContext.GetCurrentVendorAsync();
+            if (currentVendor != null &&
+                !await _orderService.CanVendorAttachLicenseDownloadAsync(model.LicenseDownloadId, currentVendor.Id, orderItem))
+                return AccessDeniedView();
+
             orderItem.LicenseDownloadId = model.LicenseDownloadId;
+        }
         else
             orderItem.LicenseDownloadId = null;
 

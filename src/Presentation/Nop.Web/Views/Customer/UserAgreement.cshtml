@@ -1,4 +1,5 @@
 ﻿@model UserAgreementModel
+@inject Nop.Services.Html.IHtmlFormatter htmlFormatter
 @{
     Layout = "_ColumnsOne";
 
@@ -25,7 +26,7 @@
     <div class="page-body">
         <div class="terms-of-agreement">
             <input id="agreement-agree" type="checkbox" value="@T("DownloadableProducts.IAgree")" aria-label="@T("DownloadableProducts.IAgree")" />
-            @Html.Raw(Model.UserAgreementText)
+            @Html.Raw(htmlFormatter.FormatText(Model.UserAgreementText))
         </div>
         <div class="buttons">
             <button type="submit" id="continue-downloading" class="button-1 user-agreement-button" onclick="setLocation('@Url.RouteUrl(NopRouteNames.Standard.GET_DOWNLOAD, new { orderItemId = Model.OrderItemGuid, agree = true })')">@T("Common.Continue")</button>

@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.Net;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
@@ -1541,7 +1542,7 @@ public partial class ProductController : BaseAdminController
             if (productBySku.Id == productId)
                 return Json(new { Result = string.Empty });
 
-            message = string.Format(await _localizationService.GetResourceAsync("Admin.Catalog.Products.Fields.Sku.Reserved"), productBySku.Name);
+            message = string.Format(await _localizationService.GetResourceAsync("Admin.Catalog.Products.Fields.Sku.Reserved"), WebUtility.HtmlEncode(productBySku.Name));
             return Json(new { Result = message });
         }
 
@@ -1551,7 +1552,7 @@ public partial class ProductController : BaseAdminController
             return Json(new { Result = string.Empty });
 
         message = string.Format(await _localizationService.GetResourceAsync("Admin.Catalog.Products.ProductAttributes.AttributeCombinations.Fields.Sku.Reserved"),
-            (await _productService.GetProductByIdAsync(combinationBySku.ProductId))?.Name);
+            WebUtility.HtmlEncode((await _productService.GetProductByIdAsync(combinationBySku.ProductId))?.Name));
 
         return Json(new { Result = message });
     }
