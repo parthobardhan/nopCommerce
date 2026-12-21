@@ -741,6 +741,42 @@ public partial class OrderService : IOrderService
     }
 
     /// <summary>
+    /// Gets a value indicating whether a vendor may attach the given download as this order item's license file.
+    /// Fresh uploads (not used as another vendor's product/sample file or license) are allowed.
+    /// </summary>
+    /// <param name="downloadId">Download identifier to attach</param>
+    /// <param name="vendorId">Vendor identifier</param>
+    /// <param name="orderItem">Order item the license would be attached to</param>
+    /// <returns>
+    /// A task that represents the asynchronous operation
+    /// The task result contains true if the vendor may attach the download; otherwise, false.
+    /// </returns>
+    public virtual async Task<bool> CanVendorAttachLicenseDownloadAsync(int downloadId, int vendorId, OrderItem orderItem)
+    {
+        ArgumentNullException.ThrowIfNull(orderItem);
+
+        if (downloadId <= 0 || vendorId <= 0)
+            return false;
+
+        // re-saving the license already on this line
+        if (orderItem.LicenseDownloadId == downloadId)
+            return true;
+
+        var referencedByOtherVendorProduct = await _productRepository.Table
+            .AnyAsync(product => (product.DownloadId == downloadId || product.SampleDownloadId == downloadId)
+                                 && product.VendorId != vendorId);
+        if (referencedByOtherVendorProduct)
+            return false;
+
+        return !await (from otherItem in _orderItemRepository.Table
+            join product in _productRepository.Table on otherItem.ProductId equals product.Id
+            where otherItem.Id != orderItem.Id
+                  && otherItem.LicenseDownloadId == downloadId
+                  && product.VendorId != vendorId
+            select otherItem.Id).AnyAsync();
+    }
+
+    /// <summary>
     /// Inserts a order item
     /// </summary>
     /// <param name="orderItem">Order item</param>

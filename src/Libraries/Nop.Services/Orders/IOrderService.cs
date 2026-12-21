@@ -281,6 +281,19 @@ public partial interface IOrderService
     Task<bool> IsLicenseDownloadAllowedAsync(OrderItem orderItem);
 
     /// <summary>
+    /// Gets a value indicating whether a vendor may attach the given download as this order item's license file.
+    /// Fresh uploads (not used as another vendor's product/sample file or license) are allowed.
+    /// </summary>
+    /// <param name="downloadId">Download identifier to attach</param>
+    /// <param name="vendorId">Vendor identifier</param>
+    /// <param name="orderItem">Order item the license would be attached to</param>
+    /// <returns>
+    /// A task that represents the asynchronous operation
+    /// The task result contains true if the vendor may attach the download; otherwise, false.
+    /// </returns>
+    Task<bool> CanVendorAttachLicenseDownloadAsync(int downloadId, int vendorId, OrderItem orderItem);
+
+    /// <summary>
     /// Inserts a order item
     /// </summary>
     /// <param name="orderItem">Order item</param>
