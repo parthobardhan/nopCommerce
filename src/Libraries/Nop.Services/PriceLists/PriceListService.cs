@@ -517,6 +517,30 @@ public partial class PriceListService : IPriceListService
     #region Customer role mapping
 
     /// <summary>
+    /// Checks whether a vendor can manage the specified price list.
+    /// Vendors may only manage lists whose mapped products all belong to them (including empty lists).
+    /// </summary>
+    /// <param name="priceList">Price list</param>
+    /// <param name="vendorId">Vendor identifier</param>
+    /// <returns>
+    /// A task that represents the asynchronous operation
+    /// The task result contains a value indicating whether the vendor can manage the price list
+    /// </returns>
+    public virtual async Task<bool> HasVendorAccessToPriceListAsync(PriceList priceList, int vendorId)
+    {
+        ArgumentNullException.ThrowIfNull(priceList);
+
+        var items = await GetPriceListItemsByPriceListIdAsync(priceList.Id, pageSize: int.MaxValue);
+        if (!items.Any())
+            return true;
+
+        var productIds = items.Select(item => item.ProductId).Distinct().ToList();
+        var products = await _productRepository.GetByIdsAsync(productIds, includeDeleted: false);
+
+        return products.All(product => product.VendorId == vendorId);
+    }
+
+    /// <summary>
     /// Add a price list-customer role mapping
     /// </summary>
     /// <param name="roleMapping">Price list-customer role mapping</param>
