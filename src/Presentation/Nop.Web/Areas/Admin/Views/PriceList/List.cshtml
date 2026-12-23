@@ -47,10 +47,13 @@
                 </ul>
 
             </div>
-            <button type="button" name="importexcel" class="btn bg-olive" data-toggle="modal" data-target="#importexcel-window">
-                <i class="fas fa-upload"></i>
-                @T("Admin.Common.Import")
-            </button>
+            @if (!Model.IsLoggedInAsVendor)
+            {
+                <button type="button" name="importexcel" class="btn bg-olive" data-toggle="modal" data-target="#importexcel-window">
+                    <i class="fas fa-upload"></i>
+                    @T("Admin.Common.Import")
+                </button>
+            }
             @await Component.InvokeAsync(typeof(AdminWidgetViewComponent), new { widgetZone = AdminWidgetZones.PriceListListButtons, additionalData = Model })
         </div>
     </div>
@@ -190,6 +193,8 @@
         </section>
 </form>
 
+@if (!Model.IsLoggedInAsVendor)
+{
 @*import price lists form*@
 <div id="importexcel-window" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="importexcel-window-title">
     <div class="modal-dialog">
@@ -232,6 +237,7 @@
         </div>
     </div>
 </div>
+}
 
 @*export selected (Excel). We don't use GET approach because it's limited to 2K-4K chars and won't work for large number of entities*@
 <form asp-controller="PriceList" asp-action="ExportExcelSelected" method="post" id="export-excel-selected-form">

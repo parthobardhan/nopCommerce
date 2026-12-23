@@ -33,5 +33,7 @@ public partial record PriceListSearchModel : BaseSearchModel, IAclSupportedModel
 
     public bool HidePriority { get; set; }
 
+    public bool IsLoggedInAsVendor { get; set; }
+
     #endregion
 }

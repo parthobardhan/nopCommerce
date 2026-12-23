@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Nop.Core;
 using Nop.Core.Domain.Catalog;
 using Nop.Core.Domain.Customers;
 using Nop.Core.Domain.PriceLists;
@@ -30,6 +31,7 @@ public partial class PriceListModelFactory : IPriceListModelFactory
     protected readonly IPriceFormatter _priceFormatter;
     protected readonly IPriceListService _priceListService;
     protected readonly IProductService _productService;
+    protected readonly IWorkContext _workContext;
 
     #endregion
 
@@ -42,7 +44,8 @@ public partial class PriceListModelFactory : IPriceListModelFactory
         ILocalizationService localizationService,
         IPriceFormatter priceFormatter,
         IPriceListService priceListService,
-        IProductService productService)
+        IProductService productService,
+        IWorkContext workContext)
     {
         _catalogSettings = catalogSettings;
         _baseAdminModelFactory = baseAdminModelFactory;
@@ -52,6 +55,7 @@ public partial class PriceListModelFactory : IPriceListModelFactory
         _priceFormatter = priceFormatter;
         _priceListService = priceListService;
         _productService = productService;
+        _workContext = workContext;
     }
 
     #endregion
@@ -120,6 +124,7 @@ public partial class PriceListModelFactory : IPriceListModelFactory
         };
 
         searchModel.HidePriority = _catalogSettings.PriceListStrategy != PriceListStrategy.UseByPriority;
+        searchModel.IsLoggedInAsVendor = await _workContext.GetCurrentVendorAsync() != null;
 
         //prepare page parameters
         searchModel.SetGridPageSize();
@@ -290,6 +295,8 @@ public partial class PriceListModelFactory : IPriceListModelFactory
     {
         ArgumentNullException.ThrowIfNull(searchModel);
 
+        searchModel.IsLoggedInAsVendor = await _workContext.GetCurrentVendorAsync() != null;
+
         //prepare available categories
         await _baseAdminModelFactory.PrepareCategoriesAsync(searchModel.AvailableCategories);
 
@@ -322,6 +329,11 @@ public partial class PriceListModelFactory : IPriceListModelFactory
     public virtual async Task<AddProductToPriceListListModel> PrepareAddProductToPriceListListModelAsync(AddProductToPriceListSearchModel searchModel)
     {
         ArgumentNullException.ThrowIfNull(searchModel);
+
+        //a vendor should have access only to his products
+        var currentVendor = await _workContext.GetCurrentVendorAsync();
+        if (currentVendor != null)
+            searchModel.SearchVendorId = currentVendor.Id;
 
         //get products
         var products = await _productService.SearchProductsAsync(showHidden: true,

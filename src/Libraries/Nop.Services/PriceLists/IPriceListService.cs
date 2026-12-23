@@ -226,6 +226,18 @@ public partial interface IPriceListService
     Task InsertPriceListCustomerAsync(PriceListCustomer priceListCustomer);
 
     /// <summary>
+    /// Checks whether a vendor can manage the specified price list.
+    /// Vendors may only manage lists whose mapped products all belong to them (including empty lists).
+    /// </summary>
+    /// <param name="priceList">Price list</param>
+    /// <param name="vendorId">Vendor identifier</param>
+    /// <returns>
+    /// A task that represents the asynchronous operation
+    /// The task result contains a value indicating whether the vendor can manage the price list
+    /// </returns>
+    Task<bool> HasVendorAccessToPriceListAsync(PriceList priceList, int vendorId);
+
+    /// <summary>
     /// Add a price list-customer role mapping
     /// </summary>
     /// <param name="roleMapping">Price list-customer role mapping</param>

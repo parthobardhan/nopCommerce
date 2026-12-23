@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Nop.Core;
+using Nop.Core.Domain.Catalog;
 using Nop.Core.Domain.Customers;
 using Nop.Core.Domain.PriceLists;
 using Nop.Services.Catalog;
@@ -32,6 +33,7 @@ public partial class PriceListController : BaseAdminController
     protected readonly IPriceListModelFactory _priceListModelFactory;
     protected readonly IPriceListService _priceListService;
     protected readonly IProductService _productService;
+    protected readonly IWorkContext _workContext;
     private static readonly char[] _separator = [','];
 
     #endregion
@@ -46,7 +48,8 @@ public partial class PriceListController : BaseAdminController
         INotificationService notificationService,
         IPriceListModelFactory priceListModelFactory,
         IPriceListService priceListService,
-        IProductService productService)
+        IProductService productService,
+        IWorkContext workContext)
     {
         _customerActivityService = customerActivityService;
         _customerService = customerService;
@@ -57,6 +60,66 @@ public partial class PriceListController : BaseAdminController
         _priceListModelFactory = priceListModelFactory;
         _priceListService = priceListService;
         _productService = productService;
+        _workContext = workContext;
+    }
+
+    #endregion
+
+    #region Utilities
+
+    /// <summary>
+    /// Checks whether the current vendor (if any) can manage the specified price list
+    /// </summary>
+    /// <param name="priceList">Price list</param>
+    /// <returns>
+    /// A task that represents the asynchronous operation
+    /// The task result contains a value indicating whether the current user can manage the price list
+    /// </returns>
+    protected virtual async Task<bool> HasAccessToPriceListAsync(PriceList priceList)
+    {
+        var currentVendor = await _workContext.GetCurrentVendorAsync();
+        if (currentVendor == null)
+            return true;
+
+        return await _priceListService.HasVendorAccessToPriceListAsync(priceList, currentVendor.Id);
+    }
+
+    /// <summary>
+    /// Checks whether the current vendor (if any) can manage the specified product
+    /// </summary>
+    /// <param name="product">Product</param>
+    /// <returns>
+    /// A task that represents the asynchronous operation
+    /// The task result contains a value indicating whether the current user can manage the product
+    /// </returns>
+    protected virtual async Task<bool> HasAccessToProductAsync(Product product)
+    {
+        var currentVendor = await _workContext.GetCurrentVendorAsync();
+        if (currentVendor == null)
+            return true;
+
+        return product != null && product.VendorId == currentVendor.Id;
+    }
+
+    /// <summary>
+    /// Filters price lists to those the specified vendor can manage
+    /// </summary>
+    /// <param name="priceLists">Price lists</param>
+    /// <param name="vendorId">Vendor identifier</param>
+    /// <returns>
+    /// A task that represents the asynchronous operation
+    /// The task result contains the filtered price lists
+    /// </returns>
+    protected virtual async Task<List<PriceList>> FilterPriceListsForVendorAsync(IList<PriceList> priceLists, int vendorId)
+    {
+        var result = new List<PriceList>();
+        foreach (var priceList in priceLists)
+        {
+            if (await _priceListService.HasVendorAccessToPriceListAsync(priceList, vendorId))
+                result.Add(priceList);
+        }
+
+        return result;
     }
 
     #endregion
@@ -156,6 +219,10 @@ public partial class PriceListController : BaseAdminController
         if (priceList == null)
             return RedirectToAction("List");
 
+        //a vendor should have access only to their price lists
+        if (!await HasAccessToPriceListAsync(priceList))
+            return RedirectToAction("List");
+
         //prepare model
         var model = await _priceListModelFactory.PreparePriceListModelAsync(null, priceList);
 
@@ -169,6 +236,10 @@ public partial class PriceListController : BaseAdminController
         //try to get a price list with the specified id
         var priceList = await _priceListService.GetPriceListByIdAsync(model.Id);
         if (priceList == null)
+            return RedirectToAction("List");
+
+        //a vendor should have access only to their price lists
+        if (!await HasAccessToPriceListAsync(priceList))
             return RedirectToAction("List");
 
         //validate customer roles
@@ -234,6 +305,10 @@ public partial class PriceListController : BaseAdminController
         if (priceList == null)
             return RedirectToAction("List");
 
+        //a vendor should have access only to their price lists
+        if (!await HasAccessToPriceListAsync(priceList))
+            return RedirectToAction("List");
+
         await _priceListService.DeletePriceListAsync(priceList);
 
         //activity log
@@ -257,6 +332,10 @@ public partial class PriceListController : BaseAdminController
         var priceList = await _priceListService.GetPriceListByIdAsync(searchModel.PriceListId)
             ?? throw new ArgumentException("No price list found with the specified id");
 
+        //a vendor should have access only to their price lists
+        if (!await HasAccessToPriceListAsync(priceList))
+            return await AccessDeniedJsonAsync();
+
         //prepare model
         var model = await _priceListModelFactory.PreparePriceListItemListModelAsync(searchModel, priceList);
 
@@ -269,6 +348,14 @@ public partial class PriceListController : BaseAdminController
         //try to get a price list item with the specified id
         var priceListItem = await _priceListService.GetPriceListItemByIdAsync(id)
             ?? throw new ArgumentException("No price list item found with the specified id", nameof(id));
+
+        var product = await _productService.GetProductByIdAsync(priceListItem.ProductId);
+        if (!await HasAccessToProductAsync(product))
+            return await AccessDeniedJsonAsync();
+
+        var priceList = await _priceListService.GetPriceListByIdAsync(priceListItem.PriceListId);
+        if (priceList == null || !await HasAccessToPriceListAsync(priceList))
+            return await AccessDeniedJsonAsync();
 
         await _priceListService.DeletePriceListItemAsync(priceListItem);
 
@@ -283,6 +370,14 @@ public partial class PriceListController : BaseAdminController
         var priceListItem = await _priceListService.GetPriceListItemByIdAsync(model.Id)
             ?? throw new ArgumentException("No price list item found with the specified id", nameof(model.Id));
 
+        var product = await _productService.GetProductByIdAsync(priceListItem.ProductId);
+        if (!await HasAccessToProductAsync(product))
+            return await AccessDeniedJsonAsync();
+
+        var priceList = await _priceListService.GetPriceListByIdAsync(priceListItem.PriceListId);
+        if (priceList == null || !await HasAccessToPriceListAsync(priceList))
+            return await AccessDeniedJsonAsync();
+
         //fill entity from model
         priceListItem.ManualPrice = model.ManualPrice;
 
@@ -294,6 +389,10 @@ public partial class PriceListController : BaseAdminController
     [CheckPermission(StandardPermission.Catalog.PRICE_LISTS_CREATE_EDIT_DELETE)]
     public virtual async Task<IActionResult> ProductAddPopup(int priceListId)
     {
+        var priceList = await _priceListService.GetPriceListByIdAsync(priceListId);
+        if (priceList == null || !await HasAccessToPriceListAsync(priceList))
+            return AccessDeniedView();
+
         //prepare model
         var model = await _priceListModelFactory.PrepareAddProductToPriceListSearchModelAsync(new AddProductToPriceListSearchModel());
 
@@ -315,10 +414,21 @@ public partial class PriceListController : BaseAdminController
     [CheckPermission(StandardPermission.Catalog.PRICE_LISTS_CREATE_EDIT_DELETE)]
     public virtual async Task<IActionResult> ProductAddPopup(AddProductToPriceListModel model)
     {
+        var priceList = await _priceListService.GetPriceListByIdAsync(model.PriceListId);
+        if (priceList == null || !await HasAccessToPriceListAsync(priceList))
+            return AccessDeniedView();
+
         //get selected products
         var selectedProducts = await _productService.GetProductsByIdsAsync(model.SelectedProductIds.ToArray());
         if (selectedProducts.Any())
         {
+            //a vendor should have access only to their products
+            foreach (var product in selectedProducts)
+            {
+                if (!await HasAccessToProductAsync(product))
+                    return AccessDeniedView();
+            }
+
             var existingPriceListItems = await _priceListService.GetPriceListItemsByPriceListIdAsync(model.PriceListId);
             foreach (var product in selectedProducts)
             {
@@ -352,6 +462,10 @@ public partial class PriceListController : BaseAdminController
         var priceList = await _priceListService.GetPriceListByIdAsync(searchModel.PriceListId)
             ?? throw new ArgumentException("No price list found with the specified id");
 
+        //a vendor should have access only to their price lists
+        if (!await HasAccessToPriceListAsync(priceList))
+            return await AccessDeniedJsonAsync();
+
         //prepare model
         var model = await _priceListModelFactory.PreparePriceListCustomerListModelAsync(searchModel, priceList);
 
@@ -365,6 +479,10 @@ public partial class PriceListController : BaseAdminController
         var priceListCustomer = await _priceListService.GetPriceListCustomerByIdAsync(id)
             ?? throw new ArgumentException("No price list item found with the specified id", nameof(id));
 
+        var priceList = await _priceListService.GetPriceListByIdAsync(priceListCustomer.PriceListId);
+        if (priceList == null || !await HasAccessToPriceListAsync(priceList))
+            return await AccessDeniedJsonAsync();
+
         await _priceListService.DeletePriceListCustomerAsync(priceListCustomer);
 
         return new NullJsonResult();
@@ -373,6 +491,10 @@ public partial class PriceListController : BaseAdminController
     [CheckPermission(StandardPermission.Catalog.PRICE_LISTS_CREATE_EDIT_DELETE)]
     public virtual async Task<IActionResult> CustomerAddPopup(int priceListId)
     {
+        var priceList = await _priceListService.GetPriceListByIdAsync(priceListId);
+        if (priceList == null || !await HasAccessToPriceListAsync(priceList))
+            return AccessDeniedView();
+
         //prepare model
         var model = await _priceListModelFactory.PrepareAddCustomerToPriceListSearchModelAsync(new AddCustomerToPriceListSearchModel());
 
@@ -394,6 +516,10 @@ public partial class PriceListController : BaseAdminController
     [CheckPermission(StandardPermission.Catalog.PRICE_LISTS_CREATE_EDIT_DELETE)]
     public virtual async Task<IActionResult> CustomerAddPopup(AddCustomerToPriceListModel model)
     {
+        var priceList = await _priceListService.GetPriceListByIdAsync(model.PriceListId);
+        if (priceList == null || !await HasAccessToPriceListAsync(priceList))
+            return AccessDeniedView();
+
         //get selected customers
         var selectedCustomers = await _customerService.GetCustomersByIdsAsync(model.SelectedCustomerIds.ToArray());
         if (selectedCustomers.Any())
@@ -437,6 +563,10 @@ public partial class PriceListController : BaseAdminController
             customerIds: null,
             isActive: model.SearchIsActive);
 
+        var currentVendor = await _workContext.GetCurrentVendorAsync();
+        if (currentVendor != null)
+            priceLists = await FilterPriceListsForVendorAsync(priceLists, currentVendor.Id);
+
         try
         {
             var bytes = await _exportManager.ExportPriceListsToXlsxAsync(priceLists);
@@ -465,6 +595,10 @@ public partial class PriceListController : BaseAdminController
             priceLists.AddRange(await _priceListService.GetPriceListsByIdsAsync(ids));
         }
 
+        var currentVendor = await _workContext.GetCurrentVendorAsync();
+        if (currentVendor != null)
+            priceLists = await FilterPriceListsForVendorAsync(priceLists, currentVendor.Id);
+
         try
         {
             var bytes = await _exportManager.ExportPriceListsToXlsxAsync(priceLists);
@@ -482,6 +616,10 @@ public partial class PriceListController : BaseAdminController
     [CheckPermission(StandardPermission.Catalog.PRICE_LISTS_IMPORT_EXPORT)]
     public virtual async Task<IActionResult> ImportExcel(IFormFile importexcelfile)
     {
+        //a vendor cannot import price lists
+        if (await _workContext.GetCurrentVendorAsync() != null)
+            return AccessDeniedView();
+
         try
         {
             if (importexcelfile != null && importexcelfile.Length > 0)
