@@ -934,6 +934,15 @@ public partial class ProductController : BaseAdminController
         }
     }
 
+    /// <summary>
+    /// Custom HTML specification values are stored unsanitized and rendered with Html.Raw
+    /// on the storefront. Vendors must not set that type.
+    /// </summary>
+    protected virtual bool IsHtmlSpecificationTypeBlockedForVendor(Vendor currentVendor, int attributeTypeId)
+    {
+        return currentVendor != null && attributeTypeId == (int)SpecificationAttributeType.CustomHtmlText;
+    }
+
     #endregion
 
     #region Methods
@@ -2443,6 +2452,14 @@ public partial class ProductController : BaseAdminController
         if (currentVendor != null && product.VendorId != currentVendor.Id)
             return RedirectToAction("List");
 
+        //vendors cannot store Custom HTML (rendered via Html.Raw on the product page)
+        if (IsHtmlSpecificationTypeBlockedForVendor(currentVendor, model.AttributeTypeId))
+        {
+            _notificationService.ErrorNotification(await _localizationService.GetResourceAsync("Admin.Catalog.Products.SpecificationAttributes.VendorsCannotUseCustomHtml"));
+            SaveSelectedCardName("product-specification-attributes");
+            return RedirectToAction("Edit", new { id = model.ProductId });
+        }
+
         //we allow filtering only for "Option" attribute type
         if (model.AttributeTypeId != (int)SpecificationAttributeType.Option)
             model.AllowFiltering = false;
@@ -2542,6 +2559,15 @@ public partial class ProductController : BaseAdminController
             _notificationService.ErrorNotification("This is not your product");
 
             return RedirectToAction("List");
+        }
+
+        //vendors cannot store Custom HTML (rendered via Html.Raw on the product page)
+        if (IsHtmlSpecificationTypeBlockedForVendor(currentVendor, model.AttributeTypeId)
+            || IsHtmlSpecificationTypeBlockedForVendor(currentVendor, psa.AttributeTypeId))
+        {
+            _notificationService.ErrorNotification(await _localizationService.GetResourceAsync("Admin.Catalog.Products.SpecificationAttributes.VendorsCannotUseCustomHtml"));
+            SaveSelectedCardName("product-specification-attributes");
+            return RedirectToAction("Edit", new { id = psa.ProductId });
         }
 
         //we allow filtering and change option only for "Option" attribute type

@@ -4605,6 +4605,9 @@
   <LocaleResource Name="Admin.Catalog.Products.SpecificationAttributes.SaveBeforeEdit">
     <Value>You need to save the product before you can add product specification attributes for this product page.</Value>
   </LocaleResource>
+  <LocaleResource Name="Admin.Catalog.Products.SpecificationAttributes.VendorsCannotUseCustomHtml">
+    <Value>Vendors cannot use Custom HTML specification attributes.</Value>
+  </LocaleResource>
   <LocaleResource Name="Admin.Catalog.Products.StockQuantityHistory">
     <Value>Stock quantity history</Value>
   </LocaleResource>

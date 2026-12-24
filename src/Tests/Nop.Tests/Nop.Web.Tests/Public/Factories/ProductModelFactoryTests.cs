@@ -152,6 +152,57 @@ public class ProductModelFactoryTests : WebTest
         group.Should().NotBe(null);
     }
 
+    [Test]
+    public async Task PrepareProductSpecificationModelDoesNotEncodeCustomHtmlText()
+    {
+        var specService = GetService<ISpecificationAttributeService>();
+        var attribute = (await specService.GetAllSpecificationAttributesAsync()).FirstOrDefault()
+            ?? throw new Exception("No specification attributes in test data");
+        var option = (await specService.GetSpecificationAttributeOptionsBySpecificationAttributeAsync(attribute.Id)).FirstOrDefault()
+            ?? throw new Exception("No specification attribute options in test data");
+        var product = await _productService.GetProductByIdAsync(1);
+
+        const string payload = "<img src=x onerror=alert(1)>";
+
+        var htmlSpec = new ProductSpecificationAttribute
+        {
+            ProductId = product.Id,
+            AttributeTypeId = (int)SpecificationAttributeType.CustomHtmlText,
+            SpecificationAttributeOptionId = option.Id,
+            CustomValue = payload,
+            ShowOnProductPage = true,
+            DisplayOrder = 1000
+        };
+        await specService.InsertProductSpecificationAttributeAsync(htmlSpec);
+
+        var textSpec = new ProductSpecificationAttribute
+        {
+            ProductId = product.Id,
+            AttributeTypeId = (int)SpecificationAttributeType.CustomText,
+            SpecificationAttributeOptionId = option.Id,
+            CustomValue = payload,
+            ShowOnProductPage = true,
+            DisplayOrder = 1001
+        };
+        await specService.InsertProductSpecificationAttributeAsync(textSpec);
+
+        try
+        {
+            var model = await _productModelFactory.PrepareProductSpecificationModelAsync(product);
+            var values = model.Groups.SelectMany(g => g.Attributes).SelectMany(a => a.Values).ToList();
+
+            values.Should().Contain(v =>
+                v.AttributeTypeId == (int)SpecificationAttributeType.CustomHtmlText && v.ValueRaw == payload);
+            values.Should().Contain(v =>
+                v.AttributeTypeId == (int)SpecificationAttributeType.CustomText && v.ValueRaw == System.Net.WebUtility.HtmlEncode(payload));
+        }
+        finally
+        {
+            await specService.DeleteProductSpecificationAttributeAsync(htmlSpec);
+            await specService.DeleteProductSpecificationAttributeAsync(textSpec);
+        }
+    }
+
     #region Nested class
 
     public class ProductModelFactoryForTest : ProductModelFactory
