@@ -997,6 +997,12 @@ public partial class ImportManager : IImportManager
             return;
 
         var attributeTypeId = specificationAttributeManager.GetDefaultProperty("AttributeType").IntValue;
+
+        //vendors cannot import Custom HTML (rendered via Html.Raw on the product page)
+        if (attributeTypeId == (int)SpecificationAttributeType.CustomHtmlText
+            && await _workContext.GetCurrentVendorAsync() != null)
+            return;
+
         var allowFiltering = specificationAttributeManager.GetDefaultProperty("AllowFiltering").BooleanValue;
         var specificationAttributeOptionId = specificationAttributeManager.GetDefaultProperty("SpecificationAttributeOptionId").IntValue;
         var productId = lastLoadedProduct.Id;

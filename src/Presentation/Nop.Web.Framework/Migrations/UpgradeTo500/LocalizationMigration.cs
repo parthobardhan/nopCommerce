@@ -849,6 +849,8 @@ public class LocalizationMigration : MigrationBase
             ["Admin.Catalog.Products.Fields.PriceLists"] = "Price lists",
             ["Admin.Catalog.Products.Fields.PriceLists.Hint"] = "Choose price lists of this product.",
             ["Admin.Catalog.Products.Fields.PriceLists.NoPriceList"] = "No price lists available. Create at least one price list before mapping.",
+
+            ["Admin.Catalog.Products.SpecificationAttributes.VendorsCannotUseCustomHtml"] = "Vendors cannot use Custom HTML specification attributes.",
         });
 
         #endregion
