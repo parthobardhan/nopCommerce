@@ -288,4 +288,66 @@ public class ProductValidatorTests : BaseNopTest
     }
 
     #endregion
+
+    #region Price Validation Tests
+
+    [Test]
+    public void ShouldHaveErrorWhenPriceIsNegative()
+    {
+        var model = new ProductModel
+        {
+            Name = "Sample Product",
+            Price = -1
+        };
+        _validator.TestValidate(model).ShouldHaveValidationErrorFor(x => x.Price);
+    }
+
+    [Test]
+    public void ShouldNotHaveErrorWhenPriceIsZero()
+    {
+        var model = new ProductModel
+        {
+            Name = "Sample Product",
+            Price = 0
+        };
+        _validator.TestValidate(model).ShouldNotHaveValidationErrorFor(x => x.Price);
+    }
+
+    [Test]
+    public void ShouldHaveErrorWhenMinimumCustomerEnteredPriceIsNegative()
+    {
+        var model = new ProductModel
+        {
+            Name = "Sample Product",
+            CustomerEntersPrice = true,
+            MinimumCustomerEnteredPrice = -10000
+        };
+        _validator.TestValidate(model).ShouldHaveValidationErrorFor(x => x.MinimumCustomerEnteredPrice);
+    }
+
+    [Test]
+    public void ShouldNotHaveErrorWhenMinimumCustomerEnteredPriceIsZero()
+    {
+        var model = new ProductModel
+        {
+            Name = "Sample Product",
+            CustomerEntersPrice = true,
+            MinimumCustomerEnteredPrice = 0
+        };
+        _validator.TestValidate(model).ShouldNotHaveValidationErrorFor(x => x.MinimumCustomerEnteredPrice);
+    }
+
+    [Test]
+    public void ShouldNotHaveErrorWhenMinimumCustomerEnteredPriceIsNegativeAndCustomerDoesNotEnterPrice()
+    {
+        var model = new ProductModel
+        {
+            Name = "Sample Product",
+            CustomerEntersPrice = false,
+            MinimumCustomerEnteredPrice = -1
+        };
+        _validator.TestValidate(model).ShouldNotHaveValidationErrorFor(x => x.MinimumCustomerEnteredPrice);
+    }
+
+    #endregion
 }

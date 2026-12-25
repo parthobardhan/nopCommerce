@@ -1496,6 +1496,10 @@ public partial class ShoppingCartService : IShoppingCartService
         if (_shoppingCartSettings.RoundPricesDuringCalculation)
             finalPrice = await _priceCalculationService.RoundPriceAsync(finalPrice);
 
+        // CustomerEntersPrice skips GetFinalPriceAsync, which already floors at 0
+        if (finalPrice < decimal.Zero)
+            finalPrice = decimal.Zero;
+
         return (finalPrice, discountAmount, appliedDiscounts);
     }
 

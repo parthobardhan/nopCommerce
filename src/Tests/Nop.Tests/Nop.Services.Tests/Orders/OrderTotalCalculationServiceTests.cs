@@ -43,14 +43,14 @@ public class OrderTotalCalculationServiceTests : ServiceTest
 
     #region Utilities
 
-    private async Task<ShoppingCartItem> CreateTestShopCartItemAsync(decimal productPrice, int quantity = 1)
+    private async Task<ShoppingCartItem> CreateTestShopCartItemAsync(decimal productPrice, int quantity = 1, bool customerEntersPrice = false, decimal customerEnteredPrice = 0)
     {
         //shopping cart
         var product = new Product
         {
             Name = "Product name 1",
             Price = productPrice,
-            CustomerEntersPrice = false,
+            CustomerEntersPrice = customerEntersPrice,
             Published = true
         };
 
@@ -61,7 +61,8 @@ public class OrderTotalCalculationServiceTests : ServiceTest
             CustomerId = _customer.Id,
             ProductId = product.Id,
             StoreId = _store.Id,
-            Quantity = quantity
+            Quantity = quantity,
+            CustomerEnteredPrice = customerEnteredPrice
         };
 
         return shoppingCartItem;
@@ -658,6 +659,30 @@ public class OrderTotalCalculationServiceTests : ServiceTest
 
         // assert
         resultPrice.Should().Be(expectedPrice);
+    }
+
+    [Test]
+    public async Task GetUnitPriceFloorsNegativeCustomerEnteredPrice()
+    {
+        var shoppingCartItem = await CreateTestShopCartItemAsync(0, customerEntersPrice: true, customerEnteredPrice: -10000M);
+
+        var (unitPrice, _, _) = await _shoppingCartService.GetUnitPriceAsync(shoppingCartItem, true);
+
+        unitPrice.Should().Be(0M);
+    }
+
+    [Test]
+    public async Task MixedCartWithNegativeCustomerEnteredPriceDoesNotZeroPaidItems()
+    {
+        var paidItem = await CreateTestShopCartItemAsync(27M);
+        var negativeCustomerPriceItem = await CreateTestShopCartItemAsync(0, customerEntersPrice: true, customerEnteredPrice: -10000M);
+        var cart = new List<ShoppingCartItem> { paidItem, negativeCustomerPriceItem };
+
+        var (_, _, subTotalWithoutDiscount, subTotalWithDiscount, _) =
+            await _orderTotalCalcService.GetShoppingCartSubTotalAsync(cart, false);
+
+        subTotalWithoutDiscount.Should().Be(27M);
+        subTotalWithDiscount.Should().Be(27M);
     }
 
     [Test]
