@@ -19,6 +19,15 @@ public partial class ProductValidator : BaseNopValidator<ProductModel>
             .Length(0, NopSeoDefaults.SearchEngineNameLength)
             .WithMessageAwait(localizationService.GetResourceAsync("Admin.SEO.SeName.MaxLengthValidation"), NopSeoDefaults.SearchEngineNameLength);
 
+        RuleFor(x => x.Price)
+            .GreaterThanOrEqualTo(0)
+            .WithMessageAwait(localizationService.GetResourceAsync("Admin.Catalog.Products.Fields.Price.GreaterThanOrEqualToZero"));
+
+        RuleFor(x => x.MinimumCustomerEnteredPrice)
+            .GreaterThanOrEqualTo(0)
+            .WithMessageAwait(localizationService.GetResourceAsync("Admin.Catalog.Products.Fields.MinimumCustomerEnteredPrice.GreaterThanOrEqualToZero"))
+            .When(x => x.CustomerEntersPrice);
+
         RuleFor(x => x.RentalPriceLength)
             .GreaterThan(0)
             .WithMessageAwait(localizationService.GetResourceAsync("Admin.Catalog.Products.Fields.RentalPriceLength.ShouldBeGreaterThanZero"))

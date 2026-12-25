@@ -3591,6 +3591,9 @@
   <LocaleResource Name="Admin.Catalog.Products.Fields.MinimumCustomerEnteredPrice">
     <Value>Minimum amount</Value>
   </LocaleResource>
+  <LocaleResource Name="Admin.Catalog.Products.Fields.MinimumCustomerEnteredPrice.GreaterThanOrEqualToZero">
+    <Value>Minimum amount should be 0 or greater.</Value>
+  </LocaleResource>
   <LocaleResource Name="Admin.Catalog.Products.Fields.MinimumCustomerEnteredPrice.Hint">
     <Value>Enter a minimum amount.</Value>
   </LocaleResource>
@@ -3656,6 +3659,9 @@
   </LocaleResource>
   <LocaleResource Name="Admin.Catalog.Products.Fields.Price">
     <Value>Price</Value>
+  </LocaleResource>
+  <LocaleResource Name="Admin.Catalog.Products.Fields.Price.GreaterThanOrEqualToZero">
+    <Value>Price should be 0 or greater.</Value>
   </LocaleResource>
   <LocaleResource Name="Admin.Catalog.Products.Fields.Price.Hint">
     <Value>The price of the product. You can manage currency by selecting Configuration &gt; Currencies.</Value>
