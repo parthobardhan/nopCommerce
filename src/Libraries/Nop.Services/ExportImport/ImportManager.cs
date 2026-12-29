@@ -909,7 +909,7 @@ public partial class ImportManager : IImportManager
                     case AttributeControlType.FileUpload:
                     case AttributeControlType.MultilineTextbox:
                     case AttributeControlType.TextBox:
-                        if (productAttributeMapping.ValidationRulesAllowed())
+                        if (productAttributeMapping.CanHaveDefaultValue())
                         {
                             var defaultValue = productAttributeManager.GetLocalizedProperty("DefaultValue")
                                 ?.StringValue;
@@ -936,7 +936,9 @@ public partial class ImportManager : IImportManager
                         productAttributeMapping.ValidationMaxLength = productAttributeManager.GetDefaultProperty("ValidationMaxLength")?.IntValueNullable;
                         productAttributeMapping.ValidationFileMaximumSize = productAttributeManager.GetDefaultProperty("ValidationFileMaximumSize")?.IntValueNullable;
                         productAttributeMapping.ValidationFileAllowedExtensions = productAttributeManager.GetDefaultProperty("ValidationFileAllowedExtensions")?.StringValue;
-                        productAttributeMapping.DefaultValue = productAttributeManager.GetDefaultProperty("DefaultValue")?.StringValue;
+                        productAttributeMapping.DefaultValue = productAttributeMapping.CanHaveDefaultValue()
+                            ? productAttributeManager.GetDefaultProperty("DefaultValue")?.StringValue
+                            : null;
 
                         await _productAttributeService.UpdateProductAttributeMappingAsync(productAttributeMapping);
                     }

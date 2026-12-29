@@ -152,7 +152,7 @@
                                                 <text>
                                                     files: [
                                                         {
-                                                            source: '@Html.Raw($"{download.Filename ?? download.DownloadGuid.ToString()}{download.Extension}")',
+                                                            source: '@Html.Raw(JavaScriptEncoder.Default.Encode($"{download.Filename ?? download.DownloadGuid.ToString()}{download.Extension}"))',
                                                             options: {
                                                                 type: 'local',
                                                                 metadata: {

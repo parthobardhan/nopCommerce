@@ -49,6 +49,22 @@ public static class ProductAttributeExtensions
     }
 
     /// <summary>
+    /// A value indicating whether this product attribute can store a default value
+    /// </summary>
+    /// <param name="productAttributeMapping">Product attribute mapping</param>
+    /// <returns>Result</returns>
+    public static bool CanHaveDefaultValue(this ProductAttributeMapping productAttributeMapping)
+    {
+        if (productAttributeMapping == null)
+            return false;
+
+        // FileUpload DefaultValue is a download GUID rendered into FilePond JS on the product page.
+        // Only free-text controls expose DefaultValue in the admin UI.
+        return productAttributeMapping.AttributeControlType is AttributeControlType.TextBox
+            or AttributeControlType.MultilineTextbox;
+    }
+
+    /// <summary>
     /// A value indicating whether this product attribute should can have some validation rules
     /// </summary>
     /// <param name="productAttributeMapping">Product attribute mapping</param>
