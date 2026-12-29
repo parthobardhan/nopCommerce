@@ -295,6 +295,23 @@ public partial class ProductController : BaseAdminController
         }
     }
 
+    /// <summary>
+    /// Drops DefaultValue for control types that do not expose it in the admin UI
+    /// (FileUpload GUID is otherwise rendered unsanitized into FilePond JS).
+    /// </summary>
+    protected virtual void ClearUnsupportedDefaultValue(ProductAttributeMapping mapping, ProductAttributeMappingModel model)
+    {
+        if (mapping.CanHaveDefaultValue())
+            return;
+
+        mapping.DefaultValue = null;
+        if (model.Locales == null)
+            return;
+
+        foreach (var locale in model.Locales)
+            locale.DefaultValue = null;
+    }
+
     protected virtual async Task UpdateLocalesAsync(ProductAttributeValue pav, ProductAttributeValueModel model)
     {
         foreach (var localized in model.Locales)
@@ -3258,6 +3275,7 @@ public partial class ProductController : BaseAdminController
 
         //insert mapping
         var productAttributeMapping = model.ToEntity<ProductAttributeMapping>();
+        ClearUnsupportedDefaultValue(productAttributeMapping, model);
 
         await _productAttributeService.InsertProductAttributeMappingAsync(productAttributeMapping);
         await UpdateLocalesAsync(productAttributeMapping, model);
@@ -3363,6 +3381,7 @@ public partial class ProductController : BaseAdminController
 
         //fill entity from model
         productAttributeMapping = model.ToEntity(productAttributeMapping);
+        ClearUnsupportedDefaultValue(productAttributeMapping, model);
         await _productAttributeService.UpdateProductAttributeMappingAsync(productAttributeMapping);
 
         await UpdateLocalesAsync(productAttributeMapping, model);
