@@ -28,7 +28,7 @@
         <script>
             try {
                 window.opener.document.getElementById('@customerIdInput').value = '@(ViewBag.customerId)';
-                window.opener.document.getElementById('@customerInfoInput').innerHTML = '<a asp-controller="Customer" asp-action="Edit" asp-route-id="@(ViewBag.customerId)">@ViewBag.customerInfo</a>';
+                window.opener.document.getElementById('@customerInfoInput').innerHTML = '<a asp-controller="Customer" asp-action="Edit" asp-route-id="@(ViewBag.customerId)">@Html.Raw(Nop.Web.Framework.Extensions.HtmlExtensions.EncodeJavaScriptInnerHtml(Convert.ToString(ViewBag.customerInfo)))</a>';
                 window.opener.document.getElementById('@btnId').click();
             }
             catch (e) { }

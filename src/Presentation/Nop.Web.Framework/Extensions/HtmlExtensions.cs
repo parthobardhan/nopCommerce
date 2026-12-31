@@ -270,5 +270,28 @@ public static class HtmlExtensions
         return writer.ToString();
     }
 
+    /// <summary>
+    /// Encodes a value for insertion into a JavaScript string literal assigned to textContent.
+    /// Razor's HTML encoder does not encode apostrophes, so untrusted names would break out of
+    /// a quoted JS string (e.g. <c>x';alert(document.domain);//</c>).
+    /// </summary>
+    /// <param name="value">Untrusted text</param>
+    /// <returns>JavaScript-encoded text (empty string when <paramref name="value"/> is null)</returns>
+    public static string EncodeJavaScriptString(string value)
+    {
+        return JavaScriptEncoder.Default.Encode(value ?? string.Empty);
+    }
+
+    /// <summary>
+    /// Encodes a value for insertion into a JavaScript string literal assigned to innerHTML.
+    /// HTML-encodes first so markup cannot execute after the JS string is evaluated.
+    /// </summary>
+    /// <param name="value">Untrusted text</param>
+    /// <returns>HTML- then JavaScript-encoded text (empty string when <paramref name="value"/> is null)</returns>
+    public static string EncodeJavaScriptInnerHtml(string value)
+    {
+        return JavaScriptEncoder.Default.Encode(HtmlEncoder.Default.Encode(value ?? string.Empty));
+    }
+
     #endregion
 }

@@ -60,6 +60,16 @@ public class ProductValidatorTests : BaseNopTest
         _validator.TestValidate(model).ShouldNotHaveValidationErrorFor(x => x.Name);
     }
 
+    [Test]
+    public void ShouldNotHaveErrorWhenNameContainsJavaScriptStringBreakout()
+    {
+        var model = new ProductModel
+        {
+            Name = "x';alert(document.domain);//"
+        };
+        _validator.TestValidate(model).ShouldNotHaveValidationErrorFor(x => x.Name);
+    }
+
     #endregion
 
     #region SeName Validation Tests
