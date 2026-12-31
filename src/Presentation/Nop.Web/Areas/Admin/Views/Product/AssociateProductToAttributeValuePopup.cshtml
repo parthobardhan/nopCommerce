@@ -12,7 +12,7 @@
     <script>
         try {
             window.opener.$('#@(Context.Request.Query["productIdInput"])').val('@(ViewBag.productId)').trigger('change');
-            window.opener.document.getElementById('@(Context.Request.Query["productNameInput"])').innerHTML = '@(ViewBag.productName)';
+            window.opener.document.getElementById('@(Context.Request.Query["productNameInput"])').textContent = '@Html.Raw(Nop.Web.Framework.Extensions.HtmlExtensions.EncodeJavaScriptString(Convert.ToString(ViewBag.productName)))';
         }
         catch (e){}
         window.close();

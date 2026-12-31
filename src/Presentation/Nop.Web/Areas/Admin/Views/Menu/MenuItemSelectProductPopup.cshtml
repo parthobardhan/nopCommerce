@@ -11,7 +11,7 @@
     <script>
         try {
             window.opener.document.getElementById('@(Context.Request.Query["entityIdInput"])').value = '@(ViewBag.entityId)';
-            window.opener.document.getElementById('@(Context.Request.Query["entityInfoBlock"])').innerHTML = '@ViewBag.entityInfo';
+            window.opener.document.getElementById('@(Context.Request.Query["entityInfoBlock"])').textContent = '@Html.Raw(Nop.Web.Framework.Extensions.HtmlExtensions.EncodeJavaScriptString(Convert.ToString(ViewBag.entityInfo)))';
             window.opener.document.getElementById('@(Context.Request.Query["btnId"])').click();
         }
         catch (e){}

@@ -25,7 +25,7 @@
         <script>
             try {
                 window.opener.document.getElementById('@(Context.Request.Query["productIdInput"])').value = '@(ViewBag.productId)';
-                window.opener.document.getElementById('@(Context.Request.Query["productNameInput"])').innerHTML = '@(ViewBag.productName)';
+                window.opener.document.getElementById('@(Context.Request.Query["productNameInput"])').textContent = '@Html.Raw(Nop.Web.Framework.Extensions.HtmlExtensions.EncodeJavaScriptString(Convert.ToString(ViewBag.productName)))';
                 window.opener.document.getElementById('@(Context.Request.Query["btnId"])').click();
             }
             catch (e){}
